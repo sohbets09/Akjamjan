@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teyzeme Özel Bir Mektup</title>
+    <!-- Harry Potter tarzı yazı tipleri -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #040615 0%, #0d1433 50%, #161d40 100%);
+            color: #d4af37;
+            font-family: 'Crimson Text', serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: background 0.6s ease;
+            position: relative;
+        }
+
+        /* Affetmiyorum'a basıldığında ekranın kırmızılaşması */
+        body.angry-bg {
+            background: radial-gradient(circle at center, #5c0000 0%, #140000 100%) !important;
+        }
+
+        /* Dil Seçici (Sağ Üst) */
+        .lang-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 30;
+            display: flex;
+            gap: 8px;
+        }
+
+        .lang-btn {
+            background: rgba(20, 26, 56, 0.75);
+            color: #f4e4bc;
+            border: 1px solid #d4af37;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-family: 'Crimson Text', serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(4px);
+        }
+
+        .lang-btn:hover, .lang-btn.active {
+            background: #d4af37;
+            color: #0b0e21;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.6);
+        }
+
+        /* Parlayan Ay */
+        .moon {
+            position: fixed;
+            top: 40px;
+            left: 50px;
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fffdf0 0%, #f5e6b3 55%, #d6c38d 100%);
+            box-shadow: 0 0 40px rgba(255, 245, 200, 0.7), 0 0 90px rgba(255, 245, 200, 0.35);
+            z-index: 1;
+            pointer-events: none;
+            transition: opacity 0.6s ease, filter 0.6s ease;
+        }
+
+        body.angry-bg .moon {
+            filter: sepia(1) hue-rotate(-50deg) saturate(3) brightness(0.7);
+            box-shadow: 0 0 40px rgba(255, 50, 50, 0.6);
+        }
+
+        /* Yıldızlar */
+        .stars {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle infinite alternate ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 6px #fff; }
+        }
+
+        /* Parşömen Kartı */
+        .parchment {
+            background: linear-gradient(135deg, #f4e4bc 0%, #e0c896 100%);
+            color: #2b1d0e;
+            width: 90%;
+            max-width: 500px;
+            padding: 40px 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 35px rgba(212, 175, 55, 0.25), inset 0 0 40px rgba(139, 69, 19, 0.3);
+            border: 3px solid #8b4513;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            transition: transform 0.3s ease;
+        }
+
+        /* Titreme efekti */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px) rotate(-1deg); }
+            50% { transform: translateX(10px) rotate(1deg); }
+            75% { transform: translateX(-10px) rotate(-1deg); }
+        }
+        .shake {
+            animation: shake 0.4s ease;
+        }
+
+        h1 {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 1.7rem;
+            color: #5c1a1a;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        p.message {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        /* Fotoğraf Alanı (Başlangıçta gizli) */
+        .photo-frame {
+            display: none;
+            margin: 0 auto 20px;
+            border: 4px solid #5c1a1a;
+            padding: 6px;
+            background: #fff;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            border-radius: 4px;
+            max-width: 280px;
+            animation: fadeIn 1.5s ease;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 2px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Butonlar */
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            min-height: 80px;
+        }
+
+        button.action-btn {
+            font-family: 'Cinzel Decorative', cursive;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        #yesBtn {
+            background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+            color: #fff;
+            padding: 12px 28px;
+            font-size: 1.05rem;
+            border: 2px solid #d4af37;
+        }
+
+        #yesBtn:hover {
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.8);
+            transform: scale(1.05);
+        }
+
+        #noBtn {
+            background: linear-gradient(135deg, #8b0000 0%, #4a0000 100%);
+            color: #fff;
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            border: 2px solid #ff9999;
+        }
+
+        /* Yağan gül ve kalpler */
+        .falling-item {
+            position: fixed;
+            top: -50px;
+            font-size: 2rem;
+            user-select: none;
+            pointer-events: none;
+            z-index: 20;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Dil Değiştirme Butonları -->
+    <div class="lang-switcher">
+        <button class="lang-btn active" onclick="setLanguage('tr')">TR</button>
+        <button class="lang-btn" onclick="setLanguage('en')">EN</button>
+        <button class="lang-btn" onclick="setLanguage('ru')">RU</button>
+    </div>
+
+    <!-- Ay ve Yıldızlar -->
+    <div class="moon"></div>
+    <div class="stars" id="stars"></div>
+
+    <div class="parchment" id="card">
+        <h1 id="title">⚡ Sevgili Teyzeciğim ⚡</h1>
+        
+        <!-- FOTOĞRAF YERİ: src="" içine kendi fotoğrafının adını yaz -->
+        <div class="photo-frame" id="photoFrame">
+            <img src="teyzem.jpg" alt="Photo">
+        </div>
+
+        <p class="message" id="msg"></p>
+
+        <div class="buttons" id="btnGroup">
+            <button class="action-btn" id="yesBtn"></button>
+            <button class="action-btn" id="noBtn"></button>
+        </div>
+    </div>
+
+    <!-- ŞARKI YERİ: src="" içine kendi şarkı dosyanın adını yaz -->
+    <audio id="bgMusic" src="sarki.mp3" loop></audio>
+
+    <script>
+        // Çoklu Dil Sözlüğü
+        const translations = {
+            tr: {
+                pageTitle: "Teyzeme Özel Bir Mektup",
+                title: "⚡ Sevgili Teyzeciğim ⚡",
+                msg: "Bazen bir sihirbaz bile büyüleri karıştırıp hata yapabiliyor... Seni kırdığım için çok özür dilerim teyzem. Beni affeder misin?",
+                yes: "Affettim",
+                no: "Affetmiyorum",
+                angryMessages: [
+                    "Emin misin teyzem? 😢",
+                    "Gerçekten mi? Büyüm bozuluyor...",
+                    "Lütfen bir daha düşün! 🥺",
+                    "Bak artık başka şansın kalmıyor...",
+                    "Hogwarts bile buna üzüldü! ⚡"
+                ],
+                noChoice: "Artık affetmekten başka çaren kalmadı teyzem! 😊",
+                successTitle: "✨ Teşekkür Ederim Teyzem! ✨",
+                successMsg: "Beni affettiğin için çok mutluyum, seni çok seviyorum! ❤️"
+            },
+            en: {
+                pageTitle: "A Special Letter to My Aunt",
+                title: "⚡ Dear Auntie ⚡",
+                msg: "Even a wizard can mix up spells and make mistakes sometimes... I'm really sorry for hurting you. Will you forgive me?",
+                yes: "I forgive you",
+                no: "I don't",
+                angryMessages: [
+                    "Are you sure, auntie? 😢",
+                    "Really? My spell is breaking...",
+                    "Please think again! 🥺",
+                    "Look, you're running out of choices...",
+                    "Even Hogwarts is sad about this! ⚡"
+                ],
+                noChoice: "You have no choice left but to forgive me! 😊",
+                successTitle: "✨ Thank You, Auntie! ✨",
+                successMsg: "I'm so happy you forgave me, I love you so much! ❤️"
+            },
+            ru: {
+                pageTitle: "Особое письмо для тёти",
+                title: "⚡ Дорогая тётя ⚡",
+                msg: "Иногда даже волшебник путает заклинания и ошибается... Прости меня, пожалуйста, за то, что обидел тебя. Ты простишь меня?",
+                yes: "Прощаю",
+                no: "Не прощаю",
+                angryMessages: [
+                    "Ты уверена, тётя? 😢",
+                    "Правда? Мои чары разрушаются...",
+                    "Пожалуйста, подумай ещё раз! 🥺",
+                    "Смотри, выбора почти не осталось...",
+                    "Даже Хогвартс расстроился! ⚡"
+                ],
+                noChoice: "Теперь у тебя нет выбора, кроме как простить меня! 😊",
+                successTitle: "✨ Спасибо, тётя! ✨",
+                successMsg: "Я так рад, что ты простила меня, очень люблю тебя! ❤️"
+            }
+        };
+
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const card = document.getElementById('card');
+        const title = document.getElementById('title');
+        const msg = document.getElementById('msg');
+        const photoFrame = document.getElementById('photoFrame');
+        const btnGroup = document.getElementById('btnGroup');
+        const bgMusic = document.getElementById('bgMusic');
+
+        let currentLang = 'tr';
+        let noClickCount = 0;
+        let yesScale = 1;
+        let noScale = 1;
+        let isForgiven = false;
+
+        // Gece gökyüzüne yıldızları yerleştir
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 120; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 2.5 + 1;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.animationDuration = (Math.random() * 3 + 1.5) + 's';
+            star.style.animationDelay = (Math.random() * 2) + 's';
+            starsContainer.appendChild(star);
+        }
+
+        // Dil değiştirme fonksiyonu
+        function setLanguage(lang) {
+            currentLang = lang;
+            const t = translations[lang];
+            document.title = t.pageTitle;
+            document.documentElement.lang = lang;
+
+            // Aktif buton stilini güncelle
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.innerText.toLowerCase() === lang);
+            });
+
+            if (isForgiven) {
+                title.innerText = t.successTitle;
+                msg.innerText = t.successMsg;
+            } else {
+                title.innerText = t.title;
+                yesBtn.innerText = t.yes;
+                noBtn.innerText = t.no;
+
+                if (noScale <= 0.25) {
+                    msg.innerText = t.noChoice;
+                } else if (noClickCount > 0) {
+                    const idx = Math.min(noClickCount - 1, t.angryMessages.length - 1);
+                    msg.innerText = t.angryMessages[idx];
+                } else {
+                    msg.innerText = t.msg;
+                }
+            }
+        }
+
+        // Başlangıçta Türkçeyi yükle
+        setLanguage('tr');
+
+        // Affetmiyorum butonuna basıldığında
+        noBtn.addEventListener('click', () => {
+            noClickCount++;
+            const t = translations[currentLang];
+            
+            document.body.classList.add('angry-bg');
+            card.classList.remove('shake');
+            void card.offsetWidth;
+            card.classList.add('shake');
+
+            yesScale += 0.35;
+            noScale -= 0.18;
+            yesBtn.style.transform = `scale(${yesScale})`;
+            noBtn.style.transform = `scale(${noScale})`;
+
+            if (noClickCount <= t.angryMessages.length) {
+                msg.innerText = t.angryMessages[noClickCount - 1];
+            }
+
+            if (noScale <= 0.25) {
+                noBtn.style.display = 'none';
+                msg.innerText = t.noChoice;
+            }
+        });
+
+        // Affettim butonuna basıldığında
+        yesBtn.addEventListener('click', () => {
+            isForgiven = true;
+            const t = translations[currentLang];
+
+            document.body.classList.remove('angry-bg');
+            document.body.style.background = 'linear-gradient(to bottom, #1a061c 0%, #3b0a22 60%, #14020a 100%)';
+            
+            title.innerText = t.successTitle;
+            msg.innerText = t.successMsg;
+            
+            btnGroup.style.display = 'none';
+            photoFrame.style.display = 'block';
+
+            bgMusic.play().catch(err => console.log("Ses dosyası bulunamadı:", err));
+
+            setInterval(createFallingItem, 180);
+        });
+
+        // Kalp ve gül oluşturma
+        function createFallingItem() {
+            const item = document.createElement('div');
+            item.classList.add('falling-item');
+            const emojis = ['❤️', '🌹', '💖', '🌹', '✨'];
+            item.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            
+            item.style.left = Math.random() * 100 + 'vw';
+            item.style.animationDuration = (Math.random() * 2.5 + 2.5) + 's';
+            item.style.fontSize = (Math.random() * 1.2 + 1.2) + 'rem';
+            
+            document.body.appendChild(item);
+
+            setTimeout(() => {
+                item.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
