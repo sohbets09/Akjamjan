@@ -1,16 +1,28 @@
 <!DOCTYPE html>
 <html lang="tr">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#040615">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Teyzeme Özel Bir Mektup</title>
-    <!-- Harry Potter tarzı yazı tipleri -->
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Great+Vibes&display=swap"
+        rel="stylesheet">
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-text-size-adjust: 100%;
         }
 
         body {
@@ -18,59 +30,68 @@
             color: #d4af37;
             font-family: 'Crimson Text', serif;
             min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
+            min-height: 100dvh;
+            overflow-x: hidden;
             transition: background 0.6s ease;
             position: relative;
+            touch-action: pan-y;
         }
 
-        /* Affetmiyorum'a basıldığında ekranın kırmızılaşması */
         body.angry-bg {
             background: radial-gradient(circle at center, #5c0000 0%, #140000 100%) !important;
         }
 
-        /* Dil Seçici (Sağ Üst) */
+        body.forgiven-bg {
+            background: linear-gradient(to bottom, #1a061c 0%, #3b0a22 55%, #14020a 100%) !important;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ===== DİL SEÇİCİ ===== */
         .lang-switcher {
             position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 30;
+            top: max(14px, env(safe-area-inset-top));
+            right: max(14px, env(safe-area-inset-right));
+            z-index: 60;
             display: flex;
-            gap: 8px;
+            gap: 6px;
         }
 
         .lang-btn {
-            background: rgba(20, 26, 56, 0.75);
+            background: rgba(20, 26, 56, 0.85);
             color: #f4e4bc;
             border: 1px solid #d4af37;
-            padding: 6px 12px;
+            padding: 7px 12px;
+            min-height: 36px;
             border-radius: 20px;
             font-family: 'Crimson Text', serif;
-            font-size: 0.95rem;
+            font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.25s ease;
             backdrop-filter: blur(4px);
+            touch-action: manipulation;
         }
 
-        .lang-btn:hover, .lang-btn.active {
+        .lang-btn:active,
+        .lang-btn.active {
             background: #d4af37;
             color: #0b0e21;
             box-shadow: 0 0 10px rgba(212, 175, 55, 0.6);
         }
 
-        /* Parlayan Ay */
+        /* ===== AY & YILDIZLAR ===== */
         .moon {
             position: fixed;
-            top: 40px;
-            left: 50px;
-            width: 85px;
-            height: 85px;
+            top: max(22px, env(safe-area-inset-top));
+            left: max(18px, env(safe-area-inset-left));
+            width: 64px;
+            height: 64px;
             border-radius: 50%;
             background: radial-gradient(circle at 30% 30%, #fffdf0 0%, #f5e6b3 55%, #d6c38d 100%);
-            box-shadow: 0 0 40px rgba(255, 245, 200, 0.7), 0 0 90px rgba(255, 245, 200, 0.35);
+            box-shadow: 0 0 35px rgba(255, 245, 200, 0.65), 0 0 75px rgba(255, 245, 200, 0.3);
             z-index: 1;
             pointer-events: none;
             transition: opacity 0.6s ease, filter 0.6s ease;
@@ -81,10 +102,9 @@
             box-shadow: 0 0 40px rgba(255, 50, 50, 0.6);
         }
 
-        /* Yıldızlar */
         .stars {
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
+            inset: 0;
             pointer-events: none;
             z-index: 0;
         }
@@ -97,63 +117,438 @@
         }
 
         @keyframes twinkle {
-            0% { opacity: 0.2; transform: scale(0.8); }
-            100% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 6px #fff; }
+            0% {
+                opacity: 0.2;
+                transform: scale(0.8);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1.2);
+                box-shadow: 0 0 6px #fff;
+            }
         }
 
-        /* Parşömen Kartı */
-        .parchment {
+        .sparkles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #fff, 0 0 15px #d4af37;
+            animation: float infinite ease-in-out;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.3;
+            }
+
+            50% {
+                transform: translate(20px, -30px) scale(1.5);
+                opacity: 1;
+            }
+        }
+
+        /* ===== GİRİŞ (ZARF) ===== */
+        #intro {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            background: rgba(4, 6, 21, 0.92);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: opacity 0.7s ease, visibility 0.7s ease;
+            padding: 20px;
+            text-align: center;
+        }
+
+        #intro.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .envelope {
+            width: min(220px, 68vw);
+            height: min(148px, 46vw);
+            position: relative;
+            cursor: pointer;
+            perspective: 900px;
+            transition: transform 0.25s ease;
+            animation: floatEnv 3s ease-in-out infinite;
+            touch-action: manipulation;
+        }
+
+        @keyframes floatEnv {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .envelope:active {
+            transform: scale(0.96);
+        }
+
+        .env-back {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #6b3410, #3d1d08);
+            border-radius: 8px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .env-letter {
+            position: absolute;
+            top: 8%;
+            left: 8%;
+            right: 8%;
+            height: 84%;
+            background: linear-gradient(135deg, #f4e4bc, #e0c896);
+            border-radius: 4px;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transition: transform 0.7s ease 0.3s;
+        }
+
+        .envelope.opened .env-letter {
+            transform: translateY(-72%) rotate(-4deg);
+        }
+
+        .env-front {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 62%;
+            background: linear-gradient(135deg, #a0522d, #5c2d0c);
+            clip-path: polygon(0 100%, 50% 0, 100% 100%);
+            z-index: 2;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .env-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 58%;
+            background: linear-gradient(135deg, #c1662b, #8b4513);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.7s ease;
+            z-index: 3;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .envelope.opened .env-flap {
+            transform: rotateX(-180deg);
+        }
+
+        .env-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #d62828, #7a0e0e);
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: #f4e4bc;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+            transition: transform 0.4s ease, opacity 0.4s ease;
+        }
+
+        .envelope.opened .env-seal {
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+        }
+
+        #introTitle {
+            font-family: 'Cinzel Decorative', cursive;
+            color: #f4e4bc;
+            font-size: clamp(1.15rem, 5vw, 1.45rem);
+            text-align: center;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+            line-height: 1.3;
+        }
+
+        #introHint {
+            color: #d4af37;
+            font-size: clamp(0.95rem, 3.8vw, 1.05rem);
+            animation: pulseHint 1.8s ease-in-out infinite;
+        }
+
+        @keyframes pulseHint {
+
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* ===== ANA ===== */
+        #main {
+            position: relative;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            padding-bottom: max(40px, env(safe-area-inset-bottom));
+        }
+
+        #main.visible {
+            opacity: 1;
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: calc(70px + env(safe-area-inset-top)) 14px 36px;
+        }
+
+        /* Ortak kart */
+        .parchment,
+        .section-card {
             background: linear-gradient(135deg, #f4e4bc 0%, #e0c896 100%);
             color: #2b1d0e;
-            width: 90%;
-            max-width: 500px;
-            padding: 40px 30px;
-            border-radius: 10px;
-            box-shadow: 0 0 35px rgba(212, 175, 55, 0.25), inset 0 0 40px rgba(139, 69, 19, 0.3);
+            width: 100%;
+            border-radius: 14px;
+            box-shadow: 0 0 36px rgba(212, 175, 55, 0.25), inset 0 0 40px rgba(139, 69, 19, 0.22);
             border: 3px solid #8b4513;
             text-align: center;
             position: relative;
-            z-index: 10;
+            overflow: hidden;
             transition: transform 0.3s ease;
         }
 
-        /* Titreme efekti */
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-10px) rotate(-1deg); }
-            50% { transform: translateX(10px) rotate(1deg); }
-            75% { transform: translateX(-10px) rotate(-1deg); }
+        .parchment {
+            max-width: 540px;
+            padding: 34px 22px;
         }
+
+        .section-card {
+            max-width: 680px;
+            padding: 28px 18px;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-8px) rotate(-1deg);
+            }
+
+            40% {
+                transform: translateX(8px) rotate(1deg);
+            }
+
+            60% {
+                transform: translateX(-8px) rotate(-1deg);
+            }
+
+            80% {
+                transform: translateX(6px) rotate(1deg);
+            }
+        }
+
         .shake {
-            animation: shake 0.4s ease;
+            animation: shake 0.45s ease;
         }
 
         h1 {
             font-family: 'Cinzel Decorative', cursive;
-            font-size: 1.7rem;
+            font-size: clamp(1.25rem, 5.2vw, 1.65rem);
             color: #5c1a1a;
-            margin-bottom: 15px;
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+            line-height: 1.3;
+        }
+
+        .divider {
+            color: #8b4513;
+            letter-spacing: 8px;
+            margin: 6px 0 16px;
+            font-size: 0.85rem;
         }
 
         p.message {
-            font-size: 1.25rem;
-            line-height: 1.6;
-            margin-bottom: 25px;
+            font-size: clamp(1.05rem, 4.2vw, 1.2rem);
+            line-height: 1.65;
+            margin-bottom: 24px;
             font-weight: 600;
+            min-height: 3.6em;
         }
 
-        /* Fotoğraf Alanı (Başlangıçta gizli) */
+        /* ===== BUTONLAR ===== */
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            min-height: 76px;
+            padding: 6px 0;
+        }
+
+        button.action-btn {
+            font-family: 'Cinzel Decorative', cursive;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            touch-action: manipulation;
+            min-height: 46px;
+        }
+
+        #yesBtn {
+            background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+            color: #fff;
+            padding: 12px 24px;
+            font-size: clamp(0.9rem, 3.8vw, 1.02rem);
+            border: 2px solid #d4af37;
+            transform-origin: center;
+            max-width: 100%;
+        }
+
+        #yesBtn:active {
+            box-shadow: 0 0 18px rgba(212, 175, 55, 0.85);
+        }
+
+        #noBtn {
+            background: linear-gradient(135deg, #8b0000 0%, #4a0000 100%);
+            color: #fff;
+            padding: 12px 18px;
+            font-size: clamp(0.82rem, 3.4vw, 0.92rem);
+            border: 2px solid #ff9999;
+            transform-origin: center;
+        }
+
+        /* ===== SCROLL HINT ===== */
+        .scroll-hint {
+            margin-top: 22px;
+            color: #5c1a1a;
+            font-family: 'Crimson Text', serif;
+            font-weight: 600;
+            font-size: 0.98rem;
+            animation: bounceHint 1.6s ease-in-out infinite;
+        }
+
+        .scroll-hint span {
+            display: inline-block;
+            font-size: 1.15rem;
+            margin-right: 4px;
+        }
+
+        @keyframes bounceHint {
+
+            0%,
+            100% {
+                transform: translateY(0);
+                opacity: 0.7;
+            }
+
+            50% {
+                transform: translateY(6px);
+                opacity: 1;
+            }
+        }
+
+        /* ===== BÖLÜMLER ===== */
+        .section {
+            padding: 40px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(36px) scale(0.97);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+
+        .reveal.in-view {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .section-title {
+            font-family: 'Cinzel Decorative', cursive;
+            color: #5c1a1a;
+            font-size: clamp(1.05rem, 4.4vw, 1.3rem);
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+
+        .section-sub {
+            color: #6b3410;
+            font-size: clamp(0.88rem, 3.5vw, 0.98rem);
+            font-style: italic;
+            margin-bottom: 18px;
+            line-height: 1.4;
+        }
+
+        /* ===== FOTOĞRAF ===== */
         .photo-frame {
-            display: none;
-            margin: 0 auto 20px;
+            display: inline-block;
+            margin: 0 auto;
             border: 4px solid #5c1a1a;
-            padding: 6px;
+            padding: 8px 8px 28px;
             background: #fff;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
             border-radius: 4px;
-            max-width: 280px;
-            animation: fadeIn 1.5s ease;
+            max-width: min(240px, 72vw);
+            width: 100%;
+            transform: rotate(-2deg);
+            transition: transform 0.35s ease;
+        }
+
+        .photo-frame:active,
+        .photo-frame:hover {
+            transform: rotate(0deg) scale(1.03);
         }
 
         .photo-frame img {
@@ -163,59 +558,438 @@
             border-radius: 2px;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: scale(0.8); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        /* Butonlar */
-        .buttons {
+        .photo-frame.no-photo {
+            min-height: 170px;
             display: flex;
-            justify-content: center;
             align-items: center;
-            gap: 20px;
-            flex-wrap: wrap;
-            min-height: 80px;
+            justify-content: center;
+            font-size: 3rem;
         }
 
-        button.action-btn {
+        .photo-frame.no-photo img {
+            display: none;
+        }
+
+        .photo-frame.no-photo::after {
+            content: "📷";
+        }
+
+        .photo-caption {
+            font-family: 'Great Vibes', cursive;
+            color: #5c1a1a;
+            font-size: clamp(1.2rem, 4.8vw, 1.4rem);
+            margin-top: 12px;
+        }
+
+        /* ===== SEBEPLER ===== */
+        .reasons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+            gap: 10px;
+        }
+
+        .reason-card {
+            background: rgba(255, 255, 255, 0.38);
+            border: 1px solid #c9a96a;
+            border-radius: 10px;
+            padding: 14px 10px;
+            text-align: center;
+        }
+
+        .reason-emoji {
+            font-size: 1.7rem;
+            margin-bottom: 6px;
+        }
+
+        .reason-title {
             font-family: 'Cinzel Decorative', cursive;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            color: #5c1a1a;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+            line-height: 1.25;
         }
 
-        #yesBtn {
-            background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
-            color: #fff;
-            padding: 12px 28px;
-            font-size: 1.05rem;
+        .reason-text {
+            font-size: 0.84rem;
+            color: #4a2a10;
+            line-height: 1.4;
+        }
+
+        /* ===== ZAMAN ÇİZELGESİ ===== */
+        .timeline {
+            position: relative;
+            padding-left: 48px;
+            margin-top: 8px;
+            text-align: left;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 4px;
+            bottom: 4px;
+            width: 2px;
+            background: linear-gradient(to bottom, #8b4513, #d4af37, #8b4513);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 18px;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -42px;
+            top: 0;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fffdf0, #d4af37);
+            border: 2px solid #8b4513;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+
+        .timeline-title {
+            font-family: 'Cinzel Decorative', cursive;
+            color: #5c1a1a;
+            font-size: 0.88rem;
+            margin-bottom: 3px;
+            line-height: 1.3;
+        }
+
+        .timeline-desc {
+            font-size: 0.88rem;
+            color: #4a2a10;
+            line-height: 1.45;
+        }
+
+        /* ===== KUPONLAR ===== */
+        .coupons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+        }
+
+        .coupon {
+            position: relative;
+            background: linear-gradient(135deg, #fff8e7, #f0d9a8);
+            border: 2px dashed #8b4513;
+            border-radius: 8px;
+            padding: 14px 10px 12px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .coupon::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: repeating-linear-gradient(90deg, #8b4513 0 8px, transparent 8px 16px);
+        }
+
+        .coupon-emoji {
+            font-size: 1.55rem;
+            margin-bottom: 4px;
+        }
+
+        .coupon-title {
+            font-family: 'Cinzel Decorative', cursive;
+            color: #5c1a1a;
+            font-size: 0.82rem;
+            margin-bottom: 3px;
+            line-height: 1.25;
+        }
+
+        .coupon-desc {
+            font-size: 0.82rem;
+            color: #6b3410;
+            line-height: 1.35;
+        }
+
+        /* ===== GİZLİ MEKTUP ===== */
+        .secret-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-top: 6px;
+        }
+
+        .secret-envelope {
+            position: relative;
+            width: 170px;
+            height: 112px;
+            cursor: pointer;
+            transition: transform 0.25s ease;
+            animation: floatEnv 3s ease-in-out infinite;
+            touch-action: manipulation;
+        }
+
+        .secret-envelope:active {
+            transform: scale(0.95);
+        }
+
+        .secret-envelope .env-front {
+            height: 60%;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .secret-envelope .env-flap {
+            height: 58%;
+            transform-origin: top center;
+            transition: transform 0.5s ease;
+        }
+
+        .secret-envelope.opened .env-flap {
+            transform: rotateX(-180deg);
+        }
+
+        .secret-envelope .secret-body {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            z-index: 2;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .secret-envelope.opened .secret-body {
+            opacity: 0;
+        }
+
+        .secret-envelope .secret-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #d62828, #7a0e0e);
+            color: #f4e4bc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            z-index: 3;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+            transition: transform 0.4s ease, opacity 0.4s ease;
+        }
+
+        .secret-envelope.opened .secret-seal {
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+        }
+
+        .secret-hint {
+            color: #6b3410;
+            font-size: 0.92rem;
+            font-style: italic;
+        }
+
+        .secret-letter {
+            display: none;
+            margin-top: 4px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .secret-letter.opened {
+            display: block;
+        }
+
+        .secret-letter-inner {
+            padding: 16px 14px;
+            border-left: 3px solid #8b4513;
+            border-right: 3px solid #8b4513;
+            border-radius: 4px;
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(1.2rem, 4.8vw, 1.38rem);
+            line-height: 1.55;
+            color: #3a2410;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== SAYAÇ ===== */
+        .counter-display {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: clamp(2.4rem, 11vw, 3.2rem);
+            color: #5c1a1a;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            margin: 10px 0;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+        }
+
+        .counter-text {
+            font-size: 0.98rem;
+            color: #4a2a10;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        .counter-heart {
+            font-size: 2.4rem;
+            display: inline-block;
+            animation: heartBeat 1.2s ease-in-out infinite;
+            margin: 8px 0;
+        }
+
+        @keyframes heartBeat {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            15% {
+                transform: scale(1.2);
+            }
+
+            30% {
+                transform: scale(1);
+            }
+
+            45% {
+                transform: scale(1.15);
+            }
+
+            60% {
+                transform: scale(1);
+            }
+        }
+
+        /* ===== SERTİFİKA ===== */
+        .certificate {
+            background: linear-gradient(135deg, #fffdf5, #f4e8c8);
+            border: 6px double #8b4513;
+            border-radius: 10px;
+            padding: 26px 14px 16px;
+            position: relative;
+            margin-top: 12px;
+        }
+
+        .cert-seal {
+            position: absolute;
+            top: -18px;
+            right: 16px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #d62828, #7a0e0e);
+            color: #f4e4bc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+            transform: rotate(-12deg);
             border: 2px solid #d4af37;
         }
 
-        #yesBtn:hover {
-            box-shadow: 0 0 15px rgba(212, 175, 55, 0.8);
-            transform: scale(1.05);
+        .cert-title {
+            font-family: 'Cinzel Decorative', cursive;
+            color: #5c1a1a;
+            font-size: 1.05rem;
+            margin-bottom: 8px;
         }
 
-        #noBtn {
-            background: linear-gradient(135deg, #8b0000 0%, #4a0000 100%);
-            color: #fff;
-            padding: 12px 24px;
-            font-size: 0.95rem;
-            border: 2px solid #ff9999;
+        .cert-text {
+            font-size: 0.94rem;
+            color: #3a2410;
+            line-height: 1.55;
+            margin-bottom: 14px;
         }
 
-        /* Yağan gül ve kalpler */
+        .cert-sign {
+            font-family: 'Great Vibes', cursive;
+            color: #5c1a1a;
+            font-size: 1.45rem;
+            border-top: 1px solid #8b4513;
+            display: inline-block;
+            padding-top: 6px;
+        }
+
+        .cert-date {
+            font-size: 0.84rem;
+            color: #6b3410;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        /* ===== FİNAL ===== */
+        .final-card {
+            background: linear-gradient(135deg, #1a061c 0%, #3b0a22 100%);
+            border: 3px solid #d4af37;
+            border-radius: 14px;
+            padding: 36px 20px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 45px rgba(212, 175, 55, 0.28);
+        }
+
+        .final-title {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: clamp(1.3rem, 5.2vw, 1.6rem);
+            color: #f4e4bc;
+            margin-bottom: 14px;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+        }
+
+        .final-message {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(1.4rem, 5.8vw, 1.75rem);
+            color: #f4e4bc;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .final-signature {
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.45rem;
+            color: #d4af37;
+            border-top: 1px solid #d4af37;
+            display: inline-block;
+            padding-top: 8px;
+        }
+
+        /* ===== DÜŞEN ÖĞELER ===== */
         .falling-item {
             position: fixed;
             top: -50px;
-            font-size: 2rem;
+            font-size: 1.8rem;
             user-select: none;
             pointer-events: none;
             z-index: 20;
+            will-change: transform;
             animation: fall linear forwards;
         }
 
@@ -224,45 +998,337 @@
                 transform: translateY(110vh) rotate(360deg);
             }
         }
+
+        .confetti {
+            position: fixed;
+            top: -20px;
+            pointer-events: none;
+            z-index: 25;
+            will-change: transform;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(720deg);
+                opacity: 0.3;
+            }
+        }
+
+        .flower {
+            position: fixed;
+            bottom: max(0px, env(safe-area-inset-bottom));
+            z-index: 15;
+            pointer-events: none;
+            transform-origin: bottom center;
+            animation: flowerLife 4s ease-in-out infinite;
+        }
+
+        @keyframes flowerLife {
+            0% {
+                opacity: 0;
+                transform: translateY(50px) scale(0) rotate(0);
+            }
+
+            25% {
+                opacity: 1;
+                transform: translateY(0) scale(1) rotate(-4deg);
+            }
+
+            50% {
+                transform: translateY(-4px) scale(1) rotate(4deg);
+            }
+
+            75% {
+                transform: translateY(0) scale(1) rotate(-4deg);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1) rotate(0);
+            }
+        }
+
+        /* ===== MÜZİK ===== */
+        .music-player {
+            position: fixed;
+            bottom: max(16px, env(safe-area-inset-bottom));
+            right: max(16px, env(safe-area-inset-right));
+            z-index: 40;
+        }
+
+        #musicBtn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(20, 26, 56, 0.92);
+            border: 2px solid #d4af37;
+            color: #f4e4bc;
+            font-size: 1.35rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+            touch-action: manipulation;
+        }
+
+        #musicBtn:active {
+            transform: scale(0.92);
+        }
+
+        #musicBtn.playing {
+            animation: pulseMusic 1.5s infinite;
+        }
+
+        @keyframes pulseMusic {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.6);
+            }
+
+            50% {
+                box-shadow: 0 0 0 12px rgba(212, 175, 55, 0);
+            }
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            top: calc(64px + env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%) translateY(-30px);
+            background: linear-gradient(135deg, #d4af37, #b8941f);
+            color: #1a1206;
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 0.85rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            z-index: 70;
+            opacity: 0;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            pointer-events: none;
+            white-space: nowrap;
+            max-width: 92vw;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ===== KÜÇÜK EKRANLAR ===== */
+        @media (max-width: 480px) {
+            .moon {
+                width: 48px;
+                height: 48px;
+            }
+
+            .reasons-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .coupons-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .reasons-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .lang-btn {
+                padding: 5px 9px;
+                font-size: 0.78rem;
+                min-height: 32px;
+            }
+
+            .parchment {
+                padding: 26px 14px;
+            }
+
+            .section-card {
+                padding: 22px 12px;
+            }
+        }
     </style>
 </head>
+
 <body>
 
-    <!-- Dil Değiştirme Butonları -->
+    <!-- Dil Seçici -->
     <div class="lang-switcher">
         <button class="lang-btn active" onclick="setLanguage('tr')">TR</button>
         <button class="lang-btn" onclick="setLanguage('en')">EN</button>
         <button class="lang-btn" onclick="setLanguage('ru')">RU</button>
     </div>
 
-    <!-- Ay ve Yıldızlar -->
+    <!-- Gece Gökyüzü -->
     <div class="moon"></div>
     <div class="stars" id="stars"></div>
+    <div class="sparkles" id="sparkles"></div>
 
-    <div class="parchment" id="card">
-        <h1 id="title">⚡ Sevgili Teyzeciğim ⚡</h1>
-        
-        <!-- FOTOĞRAF YERİ: src="" içine kendi fotoğrafının adını yaz -->
-        <div class="photo-frame" id="photoFrame">
-            <img src="teyzem.jpg" alt="Photo">
+    <!-- Giriş -->
+    <div id="intro">
+        <div class="envelope" id="envelope">
+            <div class="env-back"></div>
+            <div class="env-letter">💌</div>
+            <div class="env-front"></div>
+            <div class="env-flap"></div>
+            <div class="env-seal">⚡</div>
+        </div>
+        <h2 id="introTitle">Sana Bir Mektubum Var...</h2>
+        <p id="introHint">Zarfı açmak için dokun ✨</p>
+    </div>
+
+    <!-- Ana İçerik -->
+    <div id="main">
+
+        <!-- HERO -->
+        <div class="hero">
+            <div class="parchment" id="card">
+                <h1 id="title">⚡ Sevgili Teyzeciğim ⚡</h1>
+                <div class="divider">✦ ✦ ✦</div>
+                <p class="message" id="msg"></p>
+                <div class="buttons" id="btnGroup">
+                    <button class="action-btn" id="yesBtn"></button>
+                    <button class="action-btn" id="noBtn"></button>
+                </div>
+                <div class="scroll-hint hidden" id="scrollHint">
+                    <span>▼</span> Aşağı kaydır, daha neler var...
+                </div>
+            </div>
         </div>
 
-        <p class="message" id="msg"></p>
+        <!-- AFFEDİLDİKTEN SONRA AÇILAN BÖLÜMLER -->
+        <div id="afterForgive" class="hidden">
 
-        <div class="buttons" id="btnGroup">
-            <button class="action-btn" id="yesBtn"></button>
-            <button class="action-btn" id="noBtn"></button>
+            <!-- 1) FOTOĞRAF -->
+            <section class="section reveal">
+                <div class="section-card">
+                    <div class="section-title" id="photoTitle">📸 Anımız</div>
+                    <div class="section-sub" id="photoSub">Sen ve ben...</div>
+                    <div class="photo-frame" id="photoFrame">
+                        <img src="teyzem.jpg" alt="Teyzem" onerror="this.parentElement.classList.add('no-photo')">
+                    </div>
+                    <div class="photo-caption" id="photoCaption">Sen ve Ben ❤️</div>
+                </div>
+            </section>
+
+            <!-- 2) SEBEPLER -->
+            <section class="section reveal">
+                <div class="section-card">
+                    <div class="section-title" id="reasonsTitle">💝 Seni Neden Çok Seviyorum?</div>
+                    <div class="section-sub" id="reasonsSub">İşte saymakla bitmeyen sebeplerimden bazıları...</div>
+                    <div class="reasons-grid" id="reasonsGrid"></div>
+                </div>
+            </section>
+
+            <!-- 3) ANILAR -->
+            <section class="section reveal">
+                <div class="section-card">
+                    <div class="section-title" id="memoriesTitle">📖 Anılarımız</div>
+                    <div class="section-sub" id="memoriesSub">Seninle biriktirdiğim en güzel anılar...</div>
+                    <div class="timeline" id="timeline"></div>
+                </div>
+            </section>
+
+            <!-- 4) KUPONLAR -->
+            <section class="section reveal">
+                <div class="section-card">
+                    <div class="section-title" id="couponsTitle">🎟️ Sana Özel Kuponlarım</div>
+                    <div class="section-sub" id="couponsSub">Bu kuponlar süresiz geçerlidir, istediğin zaman
+                        kullanabilirsin!</div>
+                    <div class="coupons-grid" id="couponsGrid"></div>
+                </div>
+            </section>
+
+            <!-- 5) GİZLİ MEKTUP -->
+            <section class="section reveal">
+                <div class="section-card">
+                    <div class="section-title" id="secretTitle">💌 Gizli Mektup</div>
+                    <div class="section-sub" id="secretSub">Bu mektup sadece senin için...</div>
+                    <div class="secret-stage" id="secretStage">
+                        <div class="secret-envelope" id="secretEnvelope">
+                            <div class="env-back"></div>
+                            <div class="secret-body">💌</div>
+                            <div class="env-front"></div>
+                            <div class="env-flap"></div>
+                            <div class="secret-seal">❤</div>
+                        </div>
+                        <p class="secret-hint" id="secretHint">Mektubu açmak için dokun</p>
+                    </div>
+                    <div class="secret-letter" id="secretLetter">
+                        <div class="secret-letter-inner">
+                            <p id="secretMessage"></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6) KALP SAYACI -->
+            <section class="section reveal">
+                <div class="section-card">
+                    <div class="section-title" id="counterTitle">🤗 Kalp Sayacı</div>
+                    <div class="section-sub" id="counterSub">Bu sayaç senin için durmadan artıyor...</div>
+                    <div class="counter-heart">💖</div>
+                    <div class="counter-display" id="heartCount">0</div>
+                    <div class="counter-text" id="counterText"></div>
+                </div>
+            </section>
+
+            <!-- 7) SERTİFİKA -->
+            <section class="section reveal">
+                <div class="section-card">
+                    <div class="certificate" id="certificate">
+                        <div class="cert-seal">⚡</div>
+                        <div class="cert-title" id="certTitle">Affediş Sertifikası</div>
+                        <div class="cert-text" id="certText"></div>
+                        <div class="cert-sign" id="certSignature">Yeğenin</div>
+                        <div class="cert-date" id="certDate"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 8) FİNAL -->
+            <section class="section reveal">
+                <div class="final-card">
+                    <div class="final-title" id="finalTitle">❤️ Sonsuza Dek ❤️</div>
+                    <div class="final-message" id="finalMessage"></div>
+                    <div class="final-signature" id="finalSignature"></div>
+                </div>
+            </section>
+
         </div>
     </div>
 
-    <!-- ŞARKI YERİ: src="" içine kendi şarkı dosyanın adını yaz -->
-    <audio id="bgMusic" src="sarki.mp3" loop></audio>
+    <!-- Müzik -->
+    <div class="music-player">
+        <button id="musicBtn" aria-label="Müzik">🎵</button>
+    </div>
+    <audio id="bgMusic" src="sarki.mp3" loop playsinline></audio>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
 
     <script>
-        // Çoklu Dil Sözlüğü
+        /* ==================== ÇEVİRİLER ==================== */
         const translations = {
             tr: {
                 pageTitle: "Teyzeme Özel Bir Mektup",
+                introTitle: "Sana Bir Mektubum Var...",
+                introHint: "Zarfı açmak için dokun ✨",
                 title: "⚡ Sevgili Teyzeciğim ⚡",
                 msg: "Bazen bir sihirbaz bile büyüleri karıştırıp hata yapabiliyor... Seni kırdığım için çok özür dilerim teyzem. Beni affeder misin?",
                 yes: "Affettim",
@@ -272,14 +1338,62 @@
                     "Gerçekten mi? Büyüm bozuluyor...",
                     "Lütfen bir daha düşün! 🥺",
                     "Bak artık başka şansın kalmıyor...",
-                    "Hogwarts bile buna üzüldü! ⚡"
+                    "Hogwarts bile buna üzüldü! ⚡",
+                    "Kalp kırıcı oluyorsun teyzem... 💔",
+                    "Sihirli değneğim titriyor! 🪄"
                 ],
                 noChoice: "Artık affetmekten başka çaren kalmadı teyzem! 😊",
                 successTitle: "✨ Teşekkür Ederim Teyzem! ✨",
-                successMsg: "Beni affettiğin için çok mutluyum, seni çok seviyorum! ❤️"
+                successMsg: "Beni affettiğin için çok mutluyum, seni çok seviyorum! ❤️",
+                scrollHint: "▼ Aşağı kaydır, daha neler var...",
+                photoTitle: "📸 Anımız",
+                photoSub: "Sen ve ben...",
+                photoCaption: "Sen ve Ben ❤️",
+                reasonsTitle: "💝 Seni Neden Çok Seviyorum?",
+                reasonsSub: "İşte saymakla bitmeyen sebeplerimden bazıları...",
+                reasons: [
+                    { emoji: "💝", title: "Altın Kalbin", text: "Her zaman beni dinler, anlarsın." },
+                    { emoji: "🌟", title: "Sihirli Gülüşün", text: "Gülüşün en karanlık günümü aydınlatır." },
+                    { emoji: "🍲", title: "Lezzetli Yemeklerin", text: "Ellerinden çıkan her yemek bir sanat." },
+                    { emoji: "🛡️", title: "Koruyucu Kanatların", text: "Arkamda olduğunu bilmek bana güç verir." },
+                    { emoji: "📚", title: "Bilge Sözlerin", text: "Her tavsiyen bir hazine değerinde." }
+                ],
+                memoriesTitle: "📖 Anılarımız",
+                memoriesSub: "Seninle biriktirdiğim en güzel anılar...",
+                memories: [
+                    { emoji: "🎂", title: "Doğum Günlerim", desc: "Bana en güzel pastaları yaptın, en mutlu günlerimi sen süsledin." },
+                    { emoji: "🤒", title: "Hasta Olduğum Gün", desc: "Başımda bekledin, ilaçlarımı getirdin, hiç bırakmadın." },
+                    { emoji: "🍽️", title: "Bayram Sofraları", desc: "Senin yemeklerinle dolan sofralar hep en güzel hatıralarım oldu." },
+                    { emoji: "🤗", title: "Zor Günlerim", desc: "Beni dinledin, sarıldın, gözlerin dolu dolu bana destek oldun." },
+                    { emoji: "🏆", title: "Başarılarım", desc: "Her zaman bana inandın, beni gururla alkışladın." }
+                ],
+                couponsTitle: "🎟️ Sana Özel Kuponlarım",
+                couponsSub: "Bu kuponlar süresiz geçerlidir, istediğin zaman kullanabilirsin!",
+                coupons: [
+                    { emoji: "🤗", title: "Bedava Sarılma", desc: "İstediğin zaman, sınırsız." },
+                    { emoji: "🧹", title: "Ev İşi Yardımı", desc: "Bir gün boyunca tam destek." },
+                    { emoji: "🍰", title: "Tatlı Ismarlama", desc: "En sevdiğin tatlı benden." },
+                    { emoji: "📞", title: "Sınırsız Arama", desc: "Her saat, her dakika." }
+                ],
+                secretTitle: "💌 Gizli Mektup",
+                secretSub: "Bu mektup sadece senin için...",
+                secretHint: "Mektubu açmak için dokun",
+                secretMessage: "Teyzem, bazen ne kadar şanslı olduğumu düşünüyorum. Senin gibi bir teyzem olduğu için. Sen benim ikinci annemsin, sırdaşımsın, en iyi arkadaşımsın. İyi ki varsın. Seni çok seviyorum. ❤️",
+                counterTitle: "🤗 Kalp Sayacı",
+                counterSub: "Bu sayaç senin için durmadan artıyor...",
+                counterText: "Bu sayfayı açtığından beri seni bu kadar kez sevdim.",
+                certTitle: "Affediş Sertifikası",
+                certText: "Bu sertifika, Teyzemin beni affettiğini resmen ve alenen belgeler. Kendisi büyük bir kalbe sahiptir ve bu belge sonsuza dek geçerlidir.",
+                certSignature: "Yeğenin",
+                finalTitle: "❤️ Sonsuza Dek ❤️",
+                finalMessage: "Seni her şeyden çok seviyorum teyzem. İyi ki varsın, iyi ki benim teyzemsin.",
+                finalSignature: "Yeğenin",
+                toastForgiven: "🎉 Affedildin! Sihir geri döndü!"
             },
             en: {
                 pageTitle: "A Special Letter to My Aunt",
+                introTitle: "I Have a Letter for You...",
+                introHint: "Tap to open the envelope ✨",
                 title: "⚡ Dear Auntie ⚡",
                 msg: "Even a wizard can mix up spells and make mistakes sometimes... I'm really sorry for hurting you. Will you forgive me?",
                 yes: "I forgive you",
@@ -289,14 +1403,62 @@
                     "Really? My spell is breaking...",
                     "Please think again! 🥺",
                     "Look, you're running out of choices...",
-                    "Even Hogwarts is sad about this! ⚡"
+                    "Even Hogwarts is sad about this! ⚡",
+                    "You're breaking my heart, auntie... 💔",
+                    "My magic wand is trembling! 🪄"
                 ],
                 noChoice: "You have no choice left but to forgive me! 😊",
                 successTitle: "✨ Thank You, Auntie! ✨",
-                successMsg: "I'm so happy you forgave me, I love you so much! ❤️"
+                successMsg: "I'm so happy you forgave me, I love you so much! ❤️",
+                scrollHint: "▼ Scroll down, there's more...",
+                photoTitle: "📸 Our Memory",
+                photoSub: "You and me...",
+                photoCaption: "You and Me ❤️",
+                reasonsTitle: "💝 Why I Love You So Much?",
+                reasonsSub: "Here are some of the countless reasons...",
+                reasons: [
+                    { emoji: "💝", title: "Your Golden Heart", text: "You always listen and understand me." },
+                    { emoji: "🌟", title: "Your Magic Smile", text: "Your smile brightens my darkest days." },
+                    { emoji: "🍲", title: "Your Delicious Food", text: "Every dish you make is a work of art." },
+                    { emoji: "🛡️", title: "Your Protective Wings", text: "Knowing you're behind me gives me strength." },
+                    { emoji: "📚", title: "Your Wise Words", text: "Every advice of yours is a treasure." }
+                ],
+                memoriesTitle: "📖 Our Memories",
+                memoriesSub: "The most beautiful memories I've collected with you...",
+                memories: [
+                    { emoji: "🎂", title: "My Birthdays", desc: "You made the most beautiful cakes and decorated my happiest days." },
+                    { emoji: "🤒", title: "When I Was Sick", desc: "You stayed by my side, brought my medicine, never left." },
+                    { emoji: "🍽️", title: "Holiday Tables", desc: "Tables filled with your cooking have always been my sweetest memories." },
+                    { emoji: "🤗", title: "My Hard Days", desc: "You listened to me, hugged me, supported me with teary eyes." },
+                    { emoji: "🏆", title: "My Achievements", desc: "You always believed in me and applauded me proudly." }
+                ],
+                couponsTitle: "🎟️ Special Coupons for You",
+                couponsSub: "These coupons never expire, use them anytime!",
+                coupons: [
+                    { emoji: "🤗", title: "Free Hug", desc: "Anytime, unlimited." },
+                    { emoji: "🧹", title: "Housework Help", desc: "Full support for a day." },
+                    { emoji: "🍰", title: "Dessert Treat", desc: "Your favorite dessert is on me." },
+                    { emoji: "📞", title: "Unlimited Calls", desc: "Every hour, every minute." }
+                ],
+                secretTitle: "💌 Secret Letter",
+                secretSub: "This letter is just for you...",
+                secretHint: "Tap to open the letter",
+                secretMessage: "Auntie, sometimes I think about how lucky I am. To have an aunt like you. You are my second mother, my confidante, my best friend. I'm so glad you exist. I love you so much. ❤️",
+                counterTitle: "🤗 Heart Counter",
+                counterSub: "This counter keeps growing for you...",
+                counterText: "Since you opened this page, this is how many times I've loved you.",
+                certTitle: "Certificate of Forgiveness",
+                certText: "This certificate officially certifies that my Aunt has forgiven me. She has a great heart and this document is valid forever.",
+                certSignature: "Your Nephew",
+                finalTitle: "❤️ Forever ❤️",
+                finalMessage: "I love you more than anything, auntie. I'm so glad you exist, so glad you're my aunt.",
+                finalSignature: "Your Nephew",
+                toastForgiven: "🎉 Forgiven! Magic is back!"
             },
             ru: {
                 pageTitle: "Особое письмо для тёти",
+                introTitle: "У меня есть письмо для тебя...",
+                introHint: "Нажми, чтобы открыть конверт ✨",
                 title: "⚡ Дорогая тётя ⚡",
                 msg: "Иногда даже волшебник путает заклинания и ошибается... Прости меня, пожалуйста, за то, что обидел тебя. Ты простишь меня?",
                 yes: "Прощаю",
@@ -306,139 +1468,503 @@
                     "Правда? Мои чары разрушаются...",
                     "Пожалуйста, подумай ещё раз! 🥺",
                     "Смотри, выбора почти не осталось...",
-                    "Даже Хогвартс расстроился! ⚡"
+                    "Даже Хогвартс расстроился! ⚡",
+                    "Ты разбиваешь мне сердце, тётя... 💔",
+                    "Моя волшебная палочка дрожит! 🪄"
                 ],
                 noChoice: "Теперь у тебя нет выбора, кроме как простить меня! 😊",
                 successTitle: "✨ Спасибо, тётя! ✨",
-                successMsg: "Я так рад, что ты простила меня, очень люблю тебя! ❤️"
+                successMsg: "Я так рад, что ты простила меня, очень люблю тебя! ❤️",
+                scrollHint: "▼ Прокрути вниз, там ещё много всего...",
+                photoTitle: "📸 Наше воспоминание",
+                photoSub: "Ты и я...",
+                photoCaption: "Ты и Я ❤️",
+                reasonsTitle: "💝 Почему я так тебя люблю?",
+                reasonsSub: "Вот некоторые из бесчисленных причин...",
+                reasons: [
+                    { emoji: "💝", title: "Твоё золотое сердце", text: "Ты всегда слушаешь и понимаешь меня." },
+                    { emoji: "🌟", title: "Твоя волшебная улыбка", text: "Твоя улыбка освещает мой самый тёмный день." },
+                    { emoji: "🍲", title: "Твоя вкусная еда", text: "Каждое твоё блюдо — произведение искусства." },
+                    { emoji: "🛡️", title: "Твои защитные крылья", text: "Знать, что ты за мной, даёт мне силы." },
+                    { emoji: "📚", title: "Твои мудрые слова", text: "Каждый твой совет — сокровище." }
+                ],
+                memoriesTitle: "📖 Наши воспоминания",
+                memoriesSub: "Самые красивые воспоминания, которые я собрал с тобой...",
+                memories: [
+                    { emoji: "🎂", title: "Мои дни рождения", desc: "Ты делала самые красивые торты и украшала мои самые счастливые дни." },
+                    { emoji: "🤒", title: "Когда я болел", desc: "Ты была рядом, приносила лекарства, никогда не уходила." },
+                    { emoji: "🍽️", title: "Праздничные столы", desc: "Столы, полные твоей еды, всегда были моими самыми тёплыми воспоминаниями." },
+                    { emoji: "🤗", title: "Мои трудные дни", desc: "Ты слушала меня, обнимала, поддерживала со слезами на глазах." },
+                    { emoji: "🏆", title: "Мои достижения", desc: "Ты всегда верила в меня и гордо аплодировала." }
+                ],
+                couponsTitle: "🎟️ Особые купоны для тебя",
+                couponsSub: "Эти купоны бессрочны, используй их в любое время!",
+                coupons: [
+                    { emoji: "🤗", title: "Бесплатные объятия", desc: "В любое время, без ограничений." },
+                    { emoji: "🧹", title: "Помощь по дому", desc: "Полная поддержка на весь день." },
+                    { emoji: "🍰", title: "Угощение десертом", desc: "Твой любимый десерт за мой счёт." },
+                    { emoji: "📞", title: "Безлимитные звонки", desc: "Каждый час, каждую минуту." }
+                ],
+                secretTitle: "💌 Тайное письмо",
+                secretSub: "Это письмо только для тебя...",
+                secretHint: "Нажми, чтобы открыть письмо",
+                secretMessage: "Тётя, иногда я думаю, как мне повезло. Иметь такую тётю, как ты. Ты моя вторая мама, моя наперсница, мой лучший друг. Как хорошо, что ты есть. Я очень тебя люблю. ❤️",
+                counterTitle: "🤗 Счётчик сердца",
+                counterSub: "Этот счётчик растёт для тебя без остановки...",
+                counterText: "С тех пор как ты открыла эту страницу, я любил тебя столько раз.",
+                certTitle: "Сертификат прощения",
+                certText: "Настоящий сертификат официально подтверждает, что моя тётя простила меня. У неё большое сердце, и этот документ действителен навсегда.",
+                certSignature: "Твой племянник",
+                finalTitle: "❤️ Навсегда ❤️",
+                finalMessage: "Я люблю тебя больше всего на свете, тётя. Как хорошо, что ты есть, как хорошо, что ты моя тётя.",
+                finalSignature: "Твой племянник",
+                toastForgiven: "🎉 Прощён! Магия вернулась!"
             }
         };
 
-        const yesBtn = document.getElementById('yesBtn');
-        const noBtn = document.getElementById('noBtn');
-        const card = document.getElementById('card');
-        const title = document.getElementById('title');
-        const msg = document.getElementById('msg');
-        const photoFrame = document.getElementById('photoFrame');
-        const btnGroup = document.getElementById('btnGroup');
-        const bgMusic = document.getElementById('bgMusic');
-
+        /* ==================== DURUM ==================== */
         let currentLang = 'tr';
         let noClickCount = 0;
         let yesScale = 1;
         let noScale = 1;
         let isForgiven = false;
+        let introOpened = false;
+        let musicPlaying = false;
+        let heartCount = 0;
+        let heartCounterStarted = false;
+        let fallingStarted = false;
+        let secretOpened = false;
+        const isMobile = window.innerWidth <= 600;
 
-        // Gece gökyüzüne yıldızları yerleştir
-        const starsContainer = document.getElementById('stars');
-        for (let i = 0; i < 120; i++) {
-            const star = document.createElement('div');
-            star.className = 'star';
-            const size = Math.random() * 2.5 + 1;
-            star.style.width = size + 'px';
-            star.style.height = size + 'px';
-            star.style.top = Math.random() * 100 + '%';
-            star.style.left = Math.random() * 100 + '%';
-            star.style.animationDuration = (Math.random() * 3 + 1.5) + 's';
-            star.style.animationDelay = (Math.random() * 2) + 's';
-            starsContainer.appendChild(star);
+        /* ==================== DOM ==================== */
+        const $ = id => document.getElementById(id);
+        const intro = $('intro');
+        const envelope = $('envelope');
+        const main = $('main');
+        const card = $('card');
+        const title = $('title');
+        const msg = $('msg');
+        const yesBtn = $('yesBtn');
+        const noBtn = $('noBtn');
+        const btnGroup = $('btnGroup');
+        const scrollHint = $('scrollHint');
+        const afterForgive = $('afterForgive');
+        const reasonsGrid = $('reasonsGrid');
+        const timeline = $('timeline');
+        const couponsGrid = $('couponsGrid');
+        const certTitle = $('certTitle');
+        const certText = $('certText');
+        const certSignature = $('certSignature');
+        const certDate = $('certDate');
+        const heartCountEl = $('heartCount');
+        const counterText = $('counterText');
+        const secretStage = $('secretStage');
+        const secretEnvelope = $('secretEnvelope');
+        const secretLetter = $('secretLetter');
+        const secretMessage = $('secretMessage');
+        const bgMusic = $('bgMusic');
+        const musicBtn = $('musicBtn');
+        const toast = $('toast');
+
+        /* ==================== SES ==================== */
+        let audioCtx = null;
+        function beep(freq, duration, type = 'sine', volume = 0.08) {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.value = volume;
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) { }
+        }
+        function sparkleSound() {
+            beep(880, 0.08, 'sine', 0.05);
+            setTimeout(() => beep(1320, 0.12, 'sine', 0.04), 60);
+        }
+        function noSound() {
+            beep(220, 0.15, 'sawtooth', 0.06);
+            setTimeout(() => beep(180, 0.2, 'sawtooth', 0.05), 100);
+        }
+        function yesSound() {
+            beep(523, 0.1, 'sine', 0.07);
+            setTimeout(() => beep(659, 0.1, 'sine', 0.07), 80);
+            setTimeout(() => beep(784, 0.18, 'sine', 0.07), 160);
+            setTimeout(() => beep(1047, 0.25, 'sine', 0.06), 260);
         }
 
-        // Dil değiştirme fonksiyonu
+        /* ==================== YILDIZLAR & PARILTILAR ==================== */
+        (function initStars() {
+            const c = $('stars');
+            const count = isMobile ? 55 : 130;
+            for (let i = 0; i < count; i++) {
+                const s = document.createElement('div');
+                s.className = 'star';
+                const size = Math.random() * 2.2 + 0.8;
+                s.style.width = size + 'px';
+                s.style.height = size + 'px';
+                s.style.top = Math.random() * 100 + '%';
+                s.style.left = Math.random() * 100 + '%';
+                s.style.animationDuration = (Math.random() * 3 + 1.5) + 's';
+                s.style.animationDelay = (Math.random() * 2) + 's';
+                c.appendChild(s);
+            }
+        })();
+
+        (function initSparkles() {
+            const c = $('sparkles');
+            const count = isMobile ? 12 : 28;
+            for (let i = 0; i < count; i++) {
+                const s = document.createElement('div');
+                s.className = 'sparkle';
+                s.style.left = Math.random() * 100 + 'vw';
+                s.style.top = Math.random() * 100 + 'vh';
+                s.style.animationDelay = Math.random() * 5 + 's';
+                s.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                c.appendChild(s);
+            }
+        })();
+
+        /* ==================== İÇERİK RENDER ==================== */
+        function renderReasons(t) {
+            reasonsGrid.innerHTML = '';
+            t.reasons.forEach(r => {
+                const div = document.createElement('div');
+                div.className = 'reason-card';
+                div.innerHTML = `
+                    <div class="reason-emoji">${r.emoji}</div>
+                    <div class="reason-title">${r.title}</div>
+                    <div class="reason-text">${r.text}</div>
+                `;
+                reasonsGrid.appendChild(div);
+            });
+        }
+
+        function renderTimeline(t) {
+            timeline.innerHTML = '';
+            t.memories.forEach(m => {
+                const item = document.createElement('div');
+                item.className = 'timeline-item';
+                item.innerHTML = `
+                    <div class="timeline-dot">${m.emoji}</div>
+                    <div class="timeline-title">${m.title}</div>
+                    <div class="timeline-desc">${m.desc}</div>
+                `;
+                timeline.appendChild(item);
+            });
+        }
+
+        function renderCoupons(t) {
+            couponsGrid.innerHTML = '';
+            t.coupons.forEach(c => {
+                const div = document.createElement('div');
+                div.className = 'coupon';
+                div.innerHTML = `
+                    <div class="coupon-emoji">${c.emoji}</div>
+                    <div class="coupon-title">${c.title}</div>
+                    <div class="coupon-desc">${c.desc}</div>
+                `;
+                couponsGrid.appendChild(div);
+            });
+        }
+
+        function renderCertificate(t) {
+            certTitle.innerText = t.certTitle;
+            certText.innerText = t.certText;
+            certSignature.innerText = t.certSignature;
+            const locale = currentLang === 'tr' ? 'tr-TR' : currentLang === 'ru' ? 'ru-RU' : 'en-US';
+            certDate.innerText = new Date().toLocaleDateString(locale, {
+                year: 'numeric', month: 'long', day: 'numeric'
+            });
+        }
+
+        /* ==================== DİL ==================== */
         function setLanguage(lang) {
             currentLang = lang;
             const t = translations[lang];
             document.title = t.pageTitle;
             document.documentElement.lang = lang;
 
-            // Aktif buton stilini güncelle
             document.querySelectorAll('.lang-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.innerText.toLowerCase() === lang);
             });
 
+            $('introTitle').innerText = t.introTitle;
+            $('introHint').innerText = t.introHint;
+            $('photoTitle').innerText = t.photoTitle;
+            $('photoSub').innerText = t.photoSub;
+            $('photoCaption').innerText = t.photoCaption;
+            $('reasonsTitle').innerText = t.reasonsTitle;
+            $('reasonsSub').innerText = t.reasonsSub;
+            $('memoriesTitle').innerText = t.memoriesTitle;
+            $('memoriesSub').innerText = t.memoriesSub;
+            $('couponsTitle').innerText = t.couponsTitle;
+            $('couponsSub').innerText = t.couponsSub;
+            $('secretTitle').innerText = t.secretTitle;
+            $('secretSub').innerText = t.secretSub;
+            $('secretHint').innerText = t.secretHint;
+            secretMessage.innerText = t.secretMessage;
+            $('counterTitle').innerText = t.counterTitle;
+            $('counterSub').innerText = t.counterSub;
+            counterText.innerText = t.counterText;
+            $('finalTitle').innerText = t.finalTitle;
+            $('finalMessage').innerText = t.finalMessage;
+            $('finalSignature').innerText = t.finalSignature;
+
+            renderReasons(t);
+            renderTimeline(t);
+            renderCoupons(t);
+            renderCertificate(t);
+
             if (isForgiven) {
                 title.innerText = t.successTitle;
                 msg.innerText = t.successMsg;
+                scrollHint.innerHTML = `<span>▼</span> ${t.scrollHint.replace(/^▼\s*/, '')}`;
             } else {
                 title.innerText = t.title;
                 yesBtn.innerText = t.yes;
                 noBtn.innerText = t.no;
-
                 if (noScale <= 0.25) {
                     msg.innerText = t.noChoice;
                 } else if (noClickCount > 0) {
                     const idx = Math.min(noClickCount - 1, t.angryMessages.length - 1);
                     msg.innerText = t.angryMessages[idx];
                 } else {
-                    msg.innerText = t.msg;
+                    typewriter(msg, t.msg);
                 }
             }
         }
 
-        // Başlangıçta Türkçeyi yükle
-        setLanguage('tr');
+        /* ==================== DAKTİLO ==================== */
+        let typewriterTimer = null;
+        function typewriter(el, text) {
+            clearInterval(typewriterTimer);
+            el.innerText = '';
+            let i = 0;
+            typewriterTimer = setInterval(() => {
+                if (i < text.length) {
+                    el.innerText += text[i];
+                    i++;
+                } else {
+                    clearInterval(typewriterTimer);
+                }
+            }, 26);
+        }
 
-        // Affetmiyorum butonuna basıldığında
-        noBtn.addEventListener('click', () => {
+        /* ==================== ZARF AÇILIŞI ==================== */
+        envelope.addEventListener('click', () => {
+            if (introOpened) return;
+            introOpened = true;
+            sparkleSound();
+            envelope.classList.add('opened');
+            setTimeout(() => {
+                intro.classList.add('fade-out');
+                main.classList.add('visible');
+                if (!isForgiven) typewriter(msg, translations[currentLang].msg);
+            }, 850);
+        });
+
+        /* ==================== HAYIR ==================== */
+        noBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
             noClickCount++;
             const t = translations[currentLang];
-            
+            noSound();
+
             document.body.classList.add('angry-bg');
             card.classList.remove('shake');
             void card.offsetWidth;
             card.classList.add('shake');
 
-            yesScale += 0.35;
-            noScale -= 0.18;
+            yesScale = Math.min(yesScale + 0.18, isMobile ? 1.55 : 2.1);
+            noScale -= 0.16;
             yesBtn.style.transform = `scale(${yesScale})`;
-            noBtn.style.transform = `scale(${noScale})`;
+            noBtn.style.transform = `scale(${Math.max(noScale, 0)})`;
 
+            clearInterval(typewriterTimer);
             if (noClickCount <= t.angryMessages.length) {
                 msg.innerText = t.angryMessages[noClickCount - 1];
             }
-
             if (noScale <= 0.25) {
                 noBtn.style.display = 'none';
                 msg.innerText = t.noChoice;
             }
         });
 
-        // Affettim butonuna basıldığında
+        /* ==================== EVET ==================== */
         yesBtn.addEventListener('click', () => {
+            if (isForgiven) return;
             isForgiven = true;
             const t = translations[currentLang];
+            yesSound();
 
             document.body.classList.remove('angry-bg');
-            document.body.style.background = 'linear-gradient(to bottom, #1a061c 0%, #3b0a22 60%, #14020a 100%)';
-            
+            document.body.classList.add('forgiven-bg');
+
             title.innerText = t.successTitle;
             msg.innerText = t.successMsg;
-            
             btnGroup.style.display = 'none';
-            photoFrame.style.display = 'block';
+            scrollHint.classList.remove('hidden');
 
-            bgMusic.play().catch(err => console.log("Ses dosyası bulunamadı:", err));
-
-            setInterval(createFallingItem, 180);
-        });
-
-        // Kalp ve gül oluşturma
-        function createFallingItem() {
-            const item = document.createElement('div');
-            item.classList.add('falling-item');
-            const emojis = ['❤️', '🌹', '💖', '🌹', '✨'];
-            item.innerText = emojis[Math.floor(Math.random() * emojis.length)];
-            
-            item.style.left = Math.random() * 100 + 'vw';
-            item.style.animationDuration = (Math.random() * 2.5 + 2.5) + 's';
-            item.style.fontSize = (Math.random() * 1.2 + 1.2) + 'rem';
-            
-            document.body.appendChild(item);
+            afterForgive.classList.remove('hidden');
 
             setTimeout(() => {
-                item.remove();
-            }, 5000);
+                showToast(t.toastForgiven);
+                createConfetti();
+                createFlowerGarden();
+                startFallingItems();
+                startHeartCounter();
+                document.querySelectorAll('.reveal').forEach(el => {
+                    const rect = el.getBoundingClientRect();
+                    if (rect.top < window.innerHeight * 0.95) {
+                        el.classList.add('in-view');
+                    }
+                });
+            }, 350);
+
+            bgMusic.play().then(() => {
+                musicPlaying = true;
+                musicBtn.classList.add('playing');
+                musicBtn.innerText = '🎶';
+            }).catch(() => { });
+        });
+
+        /* ==================== REVEAL ==================== */
+        function initRevealObserver() {
+            if (!('IntersectionObserver' in window)) {
+                document.querySelectorAll('.reveal').forEach(el => el.classList.add('in-view'));
+                return;
+            }
+            const obs = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in-view');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+            document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
         }
+
+        /* ==================== GİZLİ MEKTUP ==================== */
+        secretEnvelope.addEventListener('click', () => {
+            if (secretOpened) return;
+            secretOpened = true;
+            sparkleSound();
+            secretEnvelope.classList.add('opened');
+            setTimeout(() => {
+                secretStage.classList.add('hidden');
+                secretLetter.classList.add('opened');
+            }, 600);
+        });
+
+        /* ==================== KALP SAYACI ==================== */
+        function startHeartCounter() {
+            if (heartCounterStarted) return;
+            heartCounterStarted = true;
+            heartCount = 0;
+            heartCountEl.innerText = '0';
+            const tick = () => {
+                heartCount++;
+                heartCountEl.innerText = heartCount.toLocaleString(currentLang === 'tr' ? 'tr-TR' : currentLang === 'ru' ? 'ru-RU' : 'en-US');
+            };
+            tick();
+            setInterval(tick, 450);
+        }
+
+        /* ==================== TOAST ==================== */
+        let toastTimer = null;
+        function showToast(text) {
+            toast.innerText = text;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+        }
+
+        /* ==================== KONFETİ ==================== */
+        function createConfetti() {
+            const colors = ['#d4af37', '#ff6b6b', '#4ecdc4', '#ffe66d', '#c77dff', '#ff9ff3', '#54a0ff'];
+            const total = isMobile ? 42 : 70;
+            for (let i = 0; i < total; i++) {
+                setTimeout(() => {
+                    const c = document.createElement('div');
+                    c.className = 'confetti';
+                    c.style.left = Math.random() * 100 + 'vw';
+                    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    c.style.width = (Math.random() * 5 + 6) + 'px';
+                    c.style.height = (Math.random() * 7 + 7) + 'px';
+                    c.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
+                    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                    document.body.appendChild(c);
+                    setTimeout(() => c.remove(), 5000);
+                }, i * 30);
+            }
+        }
+
+        /* ==================== ÇİÇEKLER ==================== */
+        function createFlowerGarden() {
+            const flowers = ['🌸', '🌷', '🌻', '🌹', '🌼', '💐', '🌺'];
+            const total = isMobile ? 9 : 14;
+            for (let i = 0; i < total; i++) {
+                setTimeout(() => {
+                    const f = document.createElement('div');
+                    f.className = 'flower';
+                    f.innerText = flowers[Math.floor(Math.random() * flowers.length)];
+                    f.style.left = (Math.random() * 92) + 'vw';
+                    f.style.fontSize = (Math.random() * 1.1 + 1.3) + 'rem';
+                    f.style.animationDelay = (Math.random() * 0.8) + 's';
+                    f.style.animationDuration = (Math.random() * 2 + 3.5) + 's';
+                    document.body.appendChild(f);
+                }, i * 130);
+            }
+        }
+
+        /* ==================== DÜŞEN ÖĞELER ==================== */
+        function startFallingItems() {
+            if (fallingStarted) return;
+            fallingStarted = true;
+            setInterval(createFallingItem, isMobile ? 420 : 240);
+        }
+        function createFallingItem() {
+            const emojis = ['❤️', '🌹', '💖', '✨', '💝', '⭐'];
+            const item = document.createElement('div');
+            item.className = 'falling-item';
+            item.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            item.style.left = Math.random() * 96 + 'vw';
+            item.style.animationDuration = (Math.random() * 2.5 + 2.5) + 's';
+            item.style.fontSize = (Math.random() * 1.0 + 1.2) + 'rem';
+            document.body.appendChild(item);
+            setTimeout(() => item.remove(), 5200);
+        }
+
+        /* ==================== MÜZİK ==================== */
+        musicBtn.addEventListener('click', () => {
+            if (musicPlaying) {
+                bgMusic.pause();
+                musicPlaying = false;
+                musicBtn.classList.remove('playing');
+                musicBtn.innerText = '🎵';
+            } else {
+                bgMusic.play().then(() => {
+                    musicPlaying = true;
+                    musicBtn.classList.add('playing');
+                    musicBtn.innerText = '🎶';
+                }).catch(() => {
+                    showToast("🎵 Müzik dosyası bulunamadı");
+                });
+            }
+        });
+
+        /* ==================== BAŞLAT ==================== */
+        setLanguage('tr');
+        initRevealObserver();
     </script>
 </body>
+
 </html>
